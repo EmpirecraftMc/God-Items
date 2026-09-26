@@ -107,6 +107,24 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
     }
 });
 
+world.afterEvents.itemUse.subscribe((event) => {
+    const player = event.source;
+    const item = event.itemStack;
+
+    if (item?.typeId !== CustomMaceItem) return;
+
+    if (player.level < 5) {
+        player.playSound("note.bass");
+        return;
+    }
+
+    const direction = player.getViewDirection();
+    player.applyImpulse({ x: direction.x * 5, y: direction.y * 5, z: direction.z * 5 });
+    player.dimension.spawnEntity("minecraft:lightning_bolt", player.location + 1);
+    player.addLevels(-5);
+    const cooldown = item.getComponent("minecraft:cooldown");
+    cooldown?.startCooldown(player);
+});
 
 // Executes the slam
 function executeMaceSlam(attacker, victim, fallDistance, item, wbLevel = 0) {
