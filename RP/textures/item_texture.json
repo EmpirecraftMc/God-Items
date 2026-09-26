@@ -1,0 +1,10 @@
+{
+      "resource_pack_name": "EmpireCraft God Items",
+        "texture_name": "atlas.items",
+          "texture_data": {
+              "ls_mace": {
+                    "textures": "textures/god_items/ls_mace"
+                        } 
+                    }
+                          
+}
