@@ -107,6 +107,7 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
     }
 });
 
+
 // Executes the slam
 function executeMaceSlam(attacker, victim, fallDistance, item, wbLevel = 0) {
     if (!attacker.isValid || !victim.isValid) return;
@@ -152,10 +153,12 @@ function executeMaceSlam(attacker, victim, fallDistance, item, wbLevel = 0) {
     const enchantable = item.getComponent("minecraft:enchantable");
     let dmg = fallDistance <= 3 ? fallDistance * 8 : (fallDistance <= 8 ? 24 + (fallDistance - 3) * 4 : 44 + (fallDistance - 8) * 2);
     const density = enchantable?.getEnchantment("density")?.level ?? 0;
-    const totalDmg = Math.floor(dmg + (density * 1.0 * fallDistance));
-
+    const xpBonus = attacker.level * 2;
+    const totalDmg = Math.floor(dmg + xpBonus + (density * 1.0 * fallDistance));
+    
     try {
         victim.applyDamage(totalDmg, { cause: "maceSmash", damagingEntity: attacker });
+        attacker.addLevels(-Math.floor(attacker.level * 0.25));
     } catch (e) {}
 
     playerFallData.delete(attacker.id);
