@@ -14,7 +14,7 @@
             "minecraft:icon": "ls_mace",
             "minecraft:rarity": "epic",
 			"minecraft:cooldown": {
-                "category": "ls_mace",
+                "category": "siphon_mace",
                 "duration": 5.0,
 				"type": "use"
 			},
@@ -23,7 +23,7 @@
                 "value": 10
             },
             "minecraft:display_name": {
-                "value": "Lifesteal Mace"
+                "value": "Sift Soul Mace"
             },
             "minecraft:damage": {
                 "value": 5
@@ -35,7 +35,7 @@
 				"repair_items": [
 					{
 						"items": [
-							"minecraft:breeze_rod"
+							"minecraft:blaze_rod"
 						],
 						"repair_amount": "query.max_durability * 0.25"
 					}
