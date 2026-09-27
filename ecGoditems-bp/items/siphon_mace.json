@@ -14,9 +14,8 @@
             "minecraft:icon": "siphon_mace",
             "minecraft:rarity": "epic",
 			"minecraft:cooldown": {
-                "category": "siphon_mace",
-                "duration": 5.0,
-				"type": "use"
+				"type": "use",
+                "duration": 5.0
 			},
             "minecraft:enchantable": {
                 "slot": "all",
