@@ -1,1 +1,22 @@
+import { world, ItemStack } from "@minecraft/server";
 import "./Custom Mace/detection";
+
+world.afterEvents.entityDie.subscribe((event) => {
+    const victim = event.deadEntity;
+    const cause  = event.damageSource;
+
+    if (victim?.typeId !== "minecraft:player") return;
+    const attacker = cause?.damagingEntity;
+    if (!attacker || attacker.typeId !== "minecraft:player") return;
+
+    const head = new ItemStack("minecraft:player_head", 1);
+    head.nameTag = `§r${victim.name}'s Head`;
+    head.setLore([`§7${victim.name} killed by ${attacker.name}`]);
+    victim.dimension.spawnItem(head, victim.location);
+});
+
+world.beforeEvents.itemUse.subscribe((event) => {
+    if (event.itemStack?.typeId === "minecraft:player_head" && event.itemStack.nameTag) {
+        event.cancel = true;
+    }
+});
