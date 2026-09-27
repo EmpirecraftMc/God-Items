@@ -1,9 +1,9 @@
 {
-      "resource_pack_name": "EmpireCraft God Items",
-        "texture_name": "atlas.items",
-          "texture_data": {
-              "siphon_mace": {
-                    "textures": "textures/god_items/siphon_mace"
-                    } 
-          }            
+  "resource_pack_name": "EmpireCraft God Items",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "ec:siphon_mace": {
+      "textures": "textures/items/siphon_mace"
+    }
+  }
 }

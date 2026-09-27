@@ -11,18 +11,19 @@
             "minecraft:can_destroy_in_creative": false,
             "minecraft:hand_equipped": true,
             "minecraft:max_stack_size": 1,
-            "minecraft:icon": "siphon_mace",
+            "minecraft:icon": "ec:siphon_mace",
             "minecraft:rarity": "epic",
 			"minecraft:cooldown": {
 				"type": "use",
-                "duration": 5.0
+                "duration": 5.0,
+                "category": "mace"
 			},
             "minecraft:enchantable": {
                 "slot": "all",
                 "value": 10
             },
             "minecraft:display_name": {
-                "value": "Sift Soul Mace"
+                "value": "Sift Soul Mace" // TODO: Add translation key
             },
             "minecraft:damage": {
                 "value": 5
@@ -46,6 +47,7 @@
                     "minecraft:is_sword",
                     "minecraft:is_tool",
                     "custom:is_mace"
+
                 ]
             }
         }

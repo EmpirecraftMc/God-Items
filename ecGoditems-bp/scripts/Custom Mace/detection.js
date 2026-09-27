@@ -1,4 +1,9 @@
-import { world, system, EquipmentSlot, EnchantmentTypes } from "@minecraft/server";
+import {
+  world,
+  system,
+  EquipmentSlot,
+  EnchantmentTypes,
+} from "@minecraft/server";
 import * as Manager from "./manager.js";
 
 // Your custom mace identifier
@@ -24,191 +29,236 @@ const SmashHeavyGroundSound = "mace.heavy_smash_ground";
 // Wind burst constants
 const WindBurstSound = "wind_charge.burst";
 const WindBurstParticle = "minecraft:wind_explosion_emitter";
-const WindBurstLevelImpulse = { 
-    1: 0.85,
-    2: 1.25,
-    3: 1.75
+const WindBurstLevelImpulse = {
+  1: 0.85,
+  2: 1.25,
+  3: 1.75,
 };
 
 const recentSwingHit = new Set();
 const playerFallData = new Map();
 
 world.afterEvents.playerSwingStart.subscribe((event) => {
-    const player = event.player;
-    const inventory = player.getComponent("minecraft:inventory");
-    const equippable = player.getComponent("minecraft:equippable");
-    
-    if (!inventory || !equippable) return;
+  const player = event.player;
+  const inventory = player.getComponent("minecraft:inventory");
+  const equippable = player.getComponent("minecraft:equippable");
 
-    const container = inventory.container;
-    const slotIndex = player.selectedSlotIndex;
-    const item = equippable.getEquipment(EquipmentSlot.Mainhand);
+  if (!inventory || !equippable) return;
 
-    if (item?.typeId !== CustomMaceItem) return;
+  const container = inventory.container;
+  const slotIndex = player.selectedSlotIndex;
+  const item = equippable.getEquipment(EquipmentSlot.Mainhand);
 
-    // Removes wind burst to cancel the built in one
-    const enchantable = item.getComponent("minecraft:enchantable");
-    const windBurstEnchant = enchantable?.getEnchantment("wind_burst");
-    const wbLevel = windBurstEnchant?.level ?? 0;
+  if (item?.typeId !== CustomMaceItem) return;
 
-    if (wbLevel > 0) {
-        enchantable.removeEnchantment("wind_burst");
-        container.setItem(slotIndex, item);
+  // Removes wind burst to cancel the built in one
+  const enchantable = item.getComponent("minecraft:enchantable");
+  const windBurstEnchant = enchantable?.getEnchantment("wind_burst");
+  const wbLevel = windBurstEnchant?.level ?? 0;
+
+  if (wbLevel > 0) {
+    enchantable.removeEnchantment("wind_burst");
+    container.setItem(slotIndex, item);
+  }
+
+  // Checks for a slam
+  const startY = playerFallData.get(player.id);
+  const fallDistance = startY ? startY - player.location.y : 0;
+
+  const entities = player.getEntitiesFromViewDirection({
+    maxDistance: MaceSmashHitRange,
+  });
+
+  if (entities.length > 0 && fallDistance >= FallDistance) {
+    const victim = entities[0].entity;
+    if (victim && Manager.isValidTarget(victim)) {
+      recentSwingHit.add(player.id);
+      system.runTimeout(() => recentSwingHit.delete(player.id), 5);
+      // Pass the wbLevel we stored so our custom math works
+      executeMaceSlam(player, victim, fallDistance, item, wbLevel);
     }
+  }
 
-    // Checks for a slam
-    const startY = playerFallData.get(player.id);
-    const fallDistance = startY ? startY - player.location.y : 0;
-    
-    const entities = player.getEntitiesFromViewDirection({ maxDistance: MaceSmashHitRange });
+  // restores the wind burst enchantment
+  system.run(() => {
+    if (!player.isValid) return;
 
-    if (entities.length > 0 && fallDistance >= FallDistance) {
-        const victim = entities[0].entity;
-        if (victim && Manager.isValidTarget(victim)) {
-            recentSwingHit.add(player.id);
-            system.runTimeout(() => recentSwingHit.delete(player.id), 5);
-            // Pass the wbLevel we stored so our custom math works
-            executeMaceSlam(player, victim, fallDistance, item, wbLevel);
-        }
+    const itemToRestore = container.getItem(slotIndex);
+    if (itemToRestore?.typeId === CustomMaceItem && wbLevel > 0) {
+      const enchantableRestore = itemToRestore.getComponent(
+        "minecraft:enchantable",
+      );
+      const enchantType = EnchantmentTypes.get("wind_burst");
+
+      if (enchantType) {
+        enchantableRestore.addEnchantment({
+          type: enchantType,
+          level: wbLevel,
+        });
+        container.setItem(slotIndex, itemToRestore);
+      }
     }
-
-    // restores the wind burst enchantment
-    system.run(() => {
-        if (!player.isValid) return;
-        
-        const itemToRestore = container.getItem(slotIndex);
-        if (itemToRestore?.typeId === CustomMaceItem && wbLevel > 0) {
-            const enchantableRestore = itemToRestore.getComponent("minecraft:enchantable");
-            const enchantType = EnchantmentTypes.get("wind_burst");
-            
-            if (enchantType) {
-                enchantableRestore.addEnchantment({ type: enchantType, level: wbLevel });
-                container.setItem(slotIndex, itemToRestore);
-            }
-        }
-    });
+  });
 });
 
 world.afterEvents.entityHitEntity.subscribe((event) => {
-    const { damagingEntity: attacker, hitEntity: victim } = event;
+  const { damagingEntity: attacker, hitEntity: victim } = event;
 
-    // If the playerSwingStart event got the slam it stops
-    if (recentSwingHit.has(attacker.id)) return;
+  // If the playerSwingStart event got the slam it stops
+  if (recentSwingHit.has(attacker.id)) return;
 
-    const item = attacker.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
-    if (item?.typeId !== CustomMaceItem) return;
+  const item = attacker
+    .getComponent("minecraft:equippable")
+    ?.getEquipment(EquipmentSlot.Mainhand);
+  if (item?.typeId !== CustomMaceItem) return;
 
-    const startY = playerFallData.get(attacker.id);
-    if (startY === undefined) return;
+  const startY = playerFallData.get(attacker.id);
+  if (startY === undefined) return;
 
-    const fallDistance = startY - attacker.location.y;
-    if (fallDistance >= FallDistance) {
-        executeMaceSlam(attacker, victim, fallDistance, item);
-    }
+  const fallDistance = startY - attacker.location.y;
+  if (fallDistance >= FallDistance) {
+    executeMaceSlam(attacker, victim, fallDistance, item);
+  }
 });
 
 system.beforeEvents.startup.subscribe((event) => {
-event.itemComponentRegistry.registerCustomComponent("ec:placeholder", {
+  event.itemComponentRegistry.registerCustomComponent("ec:placeholder", {
     onUse(event) {
-    const player = event.source;
-    const item = event.itemStack;
+      const player = event.source;
+      const item = event.itemStack;
 
-    if (player.level < 5) {
+      if (player.level < 5) {
         player.playSound("note.bass");
         return;
-    }
+      }
 
-    const direction = player.getViewDirection();
-    player.applyImpulse({ x: direction.x + 5, y: direction.y + 5, z: direction.z + 5 });
-    player.dimension.spawnEntity("minecraft:lightning_bolt", player.location + 1);
-    player.addLevels(-1);
-    const cooldown = item.getComponent("minecraft:cooldown");
-    cooldown?.startCooldown(player);
-    }
-});
+      const direction = player.getViewDirection();
+      player.applyImpulse({
+        x: direction.x + 5,
+        y: direction.y + 5,
+        z: direction.z + 5,
+      });
+      player.dimension.spawnEntity(
+        "minecraft:lightning_bolt",
+        player.location + 1,
+      );
+      player.addLevels(-1);
+      const cooldown = item.getComponent("minecraft:cooldown");
+      cooldown?.startCooldown(player);
+    },
+  });
 
-// Executes the slam
-function executeMaceSlam(attacker, victim, fallDistance, item, wbLevel = 0) {
+  // Executes the slam
+  function executeMaceSlam(attacker, victim, fallDistance, item, wbLevel = 0) {
     if (!attacker.isValid || !victim.isValid) return;
 
     // Reset fall damage
     attacker.getComponent("minecraft:fall_damage")?.setCurrentValue(0);
-    
+
     if (wbLevel === 0) {
-        attacker.clearVelocity();
-        attacker.teleport({ 
-            x: attacker.location.x, 
-            y: attacker.location.y + 0.5, 
-            z: attacker.location.z 
-        });
+      attacker.clearVelocity();
+      attacker.teleport({
+        x: attacker.location.x,
+        y: attacker.location.y + 0.5,
+        z: attacker.location.z,
+      });
     }
 
     const soundLoc = victim.location;
-    attacker.dimension.playSound(fallDistance > HeavySoundFallDistance ? SmashHeavyGroundSound : SmashGroundSound, soundLoc);
-    
-    const blockBelow1 = victim.dimension.getBlock({ x: victim.location.x, y: victim.location.y - 1, z: victim.location.z });
-    const blockBelow2 = victim.dimension.getBlock({ x: victim.location.x, y: victim.location.y - 2, z: victim.location.z });
+    attacker.dimension.playSound(
+      fallDistance > HeavySoundFallDistance
+        ? SmashHeavyGroundSound
+        : SmashGroundSound,
+      soundLoc,
+    );
 
-    const isNearGround = (blockBelow1 && !blockBelow1.isAir && !blockBelow1.isLiquid) ||
-        (blockBelow2 && !blockBelow2.isAir && !blockBelow2.isLiquid);
+    const blockBelow1 = victim.dimension.getBlock({
+      x: victim.location.x,
+      y: victim.location.y - 1,
+      z: victim.location.z,
+    });
+    const blockBelow2 = victim.dimension.getBlock({
+      x: victim.location.x,
+      y: victim.location.y - 2,
+      z: victim.location.z,
+    });
+
+    const isNearGround =
+      (blockBelow1 && !blockBelow1.isAir && !blockBelow1.isLiquid) ||
+      (blockBelow2 && !blockBelow2.isAir && !blockBelow2.isLiquid);
 
     if (!attacker.isOnGround && !victim.isOnGround && !isNearGround) {
-        // If the slam happened high in the air (no ground within 2 blocks)
-        attacker.dimension.playSound(SmashAirSound, soundLoc);
-        attacker.dimension.spawnParticle("minecraft:critical_hit_emitter", soundLoc);
+      // If the slam happened high in the air (no ground within 2 blocks)
+      attacker.dimension.playSound(SmashAirSound, soundLoc);
+      attacker.dimension.spawnParticle(
+        "minecraft:critical_hit_emitter",
+        soundLoc,
+      );
     } else {
-    try {
+      try {
         attacker.dimension.spawnEntity("custom:mace_slam", soundLoc);
-        attacker.dimension.spawnParticle("minecraft:critical_hit_emitter", soundLoc);
-    } catch (e) {}}
+        attacker.dimension.spawnParticle(
+          "minecraft:critical_hit_emitter",
+          soundLoc,
+        );
+      } catch (e) {}
+    }
 
     if (wbLevel > 0) {
-        handleWindBurst(attacker, victim, soundLoc, wbLevel);
+      handleWindBurst(attacker, victim, soundLoc, wbLevel);
     } else {
-        handleStandardSlam(attacker, victim, soundLoc);
+      handleStandardSlam(attacker, victim, soundLoc);
     }
 
     // 4. Damage calculation
     const enchantable = item.getComponent("minecraft:enchantable");
-    let dmg = fallDistance <= 3 ? fallDistance * 8 : (fallDistance <= 8 ? 24 + (fallDistance - 3) * 4 : 44 + (fallDistance - 8) * 2);
+    let dmg =
+      fallDistance <= 3
+        ? fallDistance * 8
+        : fallDistance <= 8
+          ? 24 + (fallDistance - 3) * 4
+          : 44 + (fallDistance - 8) * 2;
     const density = enchantable?.getEnchantment("density")?.level ?? 0;
     const xpBonus = attacker.level * 2;
-    const totalDmg = Math.floor(dmg + xpBonus + (density * 1.0 * fallDistance));
-    
+    const totalDmg = Math.floor(dmg + xpBonus + density * 1.0 * fallDistance);
+
     try {
-        victim.applyDamage(totalDmg, { cause: "maceSmash", damagingEntity: attacker });
-        attacker.addLevels(-Math.floor(attacker.level * 0.25));
+      victim.applyDamage(totalDmg, {
+        cause: "maceSmash",
+        damagingEntity: attacker,
+      });
+      attacker.addLevels(-Math.floor(attacker.level * 0.25));
     } catch (e) {}
 
     playerFallData.delete(attacker.id);
-}
+  }
 
-function handleStandardSlam(attacker, victim, vLoc) {
+  function handleStandardSlam(attacker, victim, vLoc) {
     const nearby = attacker.dimension.getEntities({
-        location: vLoc,
-        maxDistance: MaceSmashRadius
+      location: vLoc,
+      maxDistance: MaceSmashRadius,
     });
 
     for (const ent of nearby) {
-        if (ent.id === attacker.id || ent.id === victim.id) continue;
+      if (ent.id === attacker.id || ent.id === victim.id) continue;
 
-        if (ent.isValid && Manager.isValidTarget(ent)) {
-            const kbResist = Manager.getKnockbackMultiplier(ent);
+      if (ent.isValid && Manager.isValidTarget(ent)) {
+        const kbResist = Manager.getKnockbackMultiplier(ent);
 
-            const dx = ent.location.x - vLoc.x;
-            const dz = ent.location.z - vLoc.z;
-            const dist = Math.sqrt(dx * dx + dz * dz) || 1;
+        const dx = ent.location.x - vLoc.x;
+        const dz = ent.location.z - vLoc.z;
+        const dist = Math.sqrt(dx * dx + dz * dz) || 1;
 
-            ent.applyImpulse({
-                x: (dx / dist) * SmashHorizontalImpulse * kbResist,
-                y: SmashVerticalImpulse * kbResist,
-                z: (dz / dist) * SmashHorizontalImpulse * kbResist
-            });
-        }
+        ent.applyImpulse({
+          x: (dx / dist) * SmashHorizontalImpulse * kbResist,
+          y: SmashVerticalImpulse * kbResist,
+          z: (dz / dist) * SmashHorizontalImpulse * kbResist,
+        });
+      }
     }
-}
+  }
 
-function handleWindBurst(attacker, victim, vLoc, level) {
+  function handleWindBurst(attacker, victim, vLoc, level) {
     const vImpulse = WindBurstLevelImpulse[level] || 0.5;
 
     attacker.clearVelocity();
@@ -217,47 +267,57 @@ function handleWindBurst(attacker, victim, vLoc, level) {
     attacker.dimension.playSound(WindBurstSound, vLoc);
 
     const nearby = attacker.dimension.getEntities({
-        location: vLoc,
-        maxDistance: MaceSmashRadius
+      location: vLoc,
+      maxDistance: MaceSmashRadius,
     });
 
     for (const ent of nearby) {
-        if (!ent.isValid) continue;
-        if (ent.id === attacker.id || ent.id === victim.id) continue;
+      if (!ent.isValid) continue;
+      if (ent.id === attacker.id || ent.id === victim.id) continue;
 
-        if (Manager.isValidTarget(ent)) {
-            const kbResist = Manager.getKnockbackMultiplier(ent);
-            const dx = ent.location.x - vLoc.x;
-            const dz = ent.location.z - vLoc.z;
-            const dist = Math.sqrt(dx * dx + dz * dz) || 1;
+      if (Manager.isValidTarget(ent)) {
+        const kbResist = Manager.getKnockbackMultiplier(ent);
+        const dx = ent.location.x - vLoc.x;
+        const dz = ent.location.z - vLoc.z;
+        const dist = Math.sqrt(dx * dx + dz * dz) || 1;
 
-            ent.applyImpulse({
-                x: (dx / dist) * (SmashHorizontalImpulse * level) * kbResist,
-                y: SmashVerticalImpulse * kbResist,
-                z: (dz / dist) * (SmashHorizontalImpulse * level) * kbResist
-            });
-        }
+        ent.applyImpulse({
+          x: (dx / dist) * (SmashHorizontalImpulse * level) * kbResist,
+          y: SmashVerticalImpulse * kbResist,
+          z: (dz / dist) * (SmashHorizontalImpulse * level) * kbResist,
+        });
+      }
     }
-}
+  }
 
-// Fall Detection
-// I wouldn't touch this code since these cancel the slam
-system.runInterval(() => {
+  // Fall Detection
+  // I wouldn't touch this code since these cancel the slam
+  system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
-        const item = player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
-        const isMace = item?.typeId === CustomMaceItem;
-        
-        const blockAt = player.dimension.getBlock(player.location);
-        const isInWeb = blockAt?.typeId === "minecraft:web";
-        const isInvalid = player.isInWater || player.isClimbing || player.isGliding || player.isFlying || player.getEffect("minecraft:slow_falling") || player.getEffect("minecraft:levitation") || isInWeb;
+      const item = player
+        .getComponent("minecraft:equippable")
+        ?.getEquipment(EquipmentSlot.Mainhand);
+      const isMace = item?.typeId === CustomMaceItem;
 
-        if (isMace && !player.isOnGround && !isInvalid) {
-            const currentStoredY = playerFallData.get(player.id) || 0;
-            if (player.location.y > currentStoredY) {
-                playerFallData.set(player.id, player.location.y);
-            }
-        } else {
-            playerFallData.delete(player.id);
+      const blockAt = player.dimension.getBlock(player.location);
+      const isInWeb = blockAt?.typeId === "minecraft:web";
+      const isInvalid =
+        player.isInWater ||
+        player.isClimbing ||
+        player.isGliding ||
+        player.isFlying ||
+        player.getEffect("minecraft:slow_falling") ||
+        player.getEffect("minecraft:levitation") ||
+        isInWeb;
+
+      if (isMace && !player.isOnGround && !isInvalid) {
+        const currentStoredY = playerFallData.get(player.id) || 0;
+        if (player.location.y > currentStoredY) {
+          playerFallData.set(player.id, player.location.y);
         }
+      } else {
+        playerFallData.delete(player.id);
+      }
     }
-}, 1);
+  }, 1);
+});
