@@ -4,6 +4,9 @@
   "texture_data": {
     "ec:siphon_mace": {
       "textures": "textures/items/siphon_mace"
+    },
+    "ec:freeze_bow": {
+      "textures": "textures/items/freeze_bow"
     }
   }
 }
