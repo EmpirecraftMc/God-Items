@@ -1,0 +1,56 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "EmpireCraft God Items BP",
+    "description": "Behavior Pack for EmpireCrafts God Items",
+    "uuid": "a935c7fb-35bc-4db4-864d-14491e5ddcd0",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      130
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "6f867585-0df7-4730-bd76-afd3eb1a5419",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "uuid": "c6361c07-5b19-4323-a3f9-637e008e27e4",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.10.0"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Cavell1234"
+    ],
+    "generated_with": {
+      "blockception-minecraft-bedrock": [
+        "9.1.19"
+      ]
+    }
+  }
+}
