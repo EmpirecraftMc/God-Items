@@ -6,7 +6,7 @@
       "textures": "textures/items/siphon_mace"
     },
     "ec:freeze_bow": {
-      "textures": "textures/items/freeze_bow"
+      "textures": "textures/items/freeze_bow/freeze_bow"
     }
   }
 }

@@ -1,6 +1,7 @@
+import "./Siphon Mace/detection";
+import "./Freeze Bow/bow";
+
 import { world, ItemStack } from "@minecraft/server";
-import "./Custom Mace/detection";
-import "./Custom Bow/bow";
 
 world.afterEvents.entityDie.subscribe((event) => {
     const victim = event.deadEntity;

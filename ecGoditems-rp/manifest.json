@@ -27,13 +27,24 @@
     }
   ],
   "metadata": {
-    "authors": [
-      "Cavell1234"
+    "authors": [ // CREDIT: Custom bow template by AlienEdds (https://github.com/Alien-Edds/Custom-Bows)
+      "Cavell1234",
+      "SuperNobod87786"
     ],
     "generated_with": {
       "blockception-minecraft-bedrock": [
         "9.1.19"
       ]
     }
-  }
+  },
+  "dependencies": [
+    {
+      "uuid": "a935c7fb-35bc-4db4-864d-14491e5ddcd0",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
 }
