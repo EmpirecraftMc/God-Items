@@ -1,5 +1,5 @@
-import "./Siphon Mace/detection";
-import "./Freeze Bow/bow";
+import "./Siphon Mace/detection.js";
+import "./Freeze Bow/main.js";
 
 import { world, ItemStack } from "@minecraft/server";
 
