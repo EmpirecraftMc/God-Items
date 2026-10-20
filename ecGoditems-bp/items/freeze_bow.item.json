@@ -27,7 +27,9 @@
                 /* 
                     This tag is what tells the script that this item is a bow. This also sets the damage of the bow.
                 */
-                "tags": ["custom_bow:bow_damage:8"]
+                "tags": [
+                    "custom_bow:bow_damage:8"
+                ]
             },
             "minecraft:display_name": {
                 "value": "Freeze Bow"

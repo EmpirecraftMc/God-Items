@@ -1,7 +1,9 @@
 import "./Siphon Mace/detection.js";
 import "./Freeze Bow/main.js";
 
-import { world, ItemStack } from "@minecraft/server";
+import { world, system } from "@minecraft/server";
+world.sendMessage("§a[§bServer§a] §rScripts loaded successfully!");
+
 
 world.afterEvents.entityDie.subscribe((event) => {
     const victim = event.deadEntity;
