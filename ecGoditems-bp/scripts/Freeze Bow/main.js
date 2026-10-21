@@ -104,7 +104,6 @@ world.afterEvents.itemStartUse.subscribe((data) => {
     }
     if (damage === undefined) return;
     if (player.getGameMode() !== GameMode.Creative) {
-        player.setProperty("ec:is_creative", false);
         let foundArrow = false;
         for (const id in EquipmentSlot) {
             if (foundArrow) continue;
@@ -126,8 +125,6 @@ world.afterEvents.itemStartUse.subscribe((data) => {
             }
         }
         if (!foundArrow) return;
-    } else {
-        player.setProperty("ec:is_creative", true);
     }
     player.playAnimation(
         equippable.getEquipmentSlot(EquipmentSlot.Offhand).getItem()

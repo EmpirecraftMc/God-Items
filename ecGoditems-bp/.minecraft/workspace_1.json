@@ -1,1 +1,0 @@
-{"attributes":{"education.enable":"false","diagnostic.enable":"true","diagnostic.lang":"true","diagnostic.json":"true","diagnostic.mcfunction":"true","diagnostic.objectives":"true","diagnostic.tags":"true","completion.json":"true","completion.lang.comments":"true","completion.lang.dynamic":"true"},"definitions":{},"ignores":{"patterns":[]},"linting":{"rules":{}}}
