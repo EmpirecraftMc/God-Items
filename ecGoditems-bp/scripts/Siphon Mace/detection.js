@@ -38,6 +38,144 @@ const WindBurstLevelImpulse = {
 const recentSwingHit = new Set();
 const playerFallData = new Map();
 
+function executeMaceSlam(attacker, victim, fallDistance, item, wbLevel = 0) {
+  if (!attacker.isValid || !victim.isValid) return;
+
+  attacker.getComponent("minecraft:fall_damage")?.setCurrentValue(0);
+
+  if (wbLevel === 0) {
+    attacker.clearVelocity();
+    attacker.teleport({
+      x: attacker.location.x,
+      y: attacker.location.y + 0.5,
+      z: attacker.location.z,
+    });
+  }
+
+  const soundLoc = victim.location;
+  attacker.dimension.playSound(
+    fallDistance > HeavySoundFallDistance
+      ? SmashHeavyGroundSound
+      : SmashGroundSound,
+    soundLoc,
+  );
+
+  const blockBelow1 = victim.dimension.getBlock({
+    x: victim.location.x,
+    y: victim.location.y - 1,
+    z: victim.location.z,
+  });
+  const blockBelow2 = victim.dimension.getBlock({
+    x: victim.location.x,
+    y: victim.location.y - 2,
+    z: victim.location.z,
+  });
+
+  const isNearGround =
+    (blockBelow1 && !blockBelow1.isAir && !blockBelow1.isLiquid) ||
+    (blockBelow2 && !blockBelow2.isAir && !blockBelow2.isLiquid);
+
+  if (!attacker.isOnGround && !victim.isOnGround && !isNearGround) {
+    attacker.dimension.playSound(SmashAirSound, soundLoc);
+    attacker.dimension.spawnParticle(
+      "minecraft:critical_hit_emitter",
+      soundLoc,
+    );
+  } else {
+    try {
+      attacker.dimension.spawnEntity("ec:mace_slam", soundLoc);
+      attacker.dimension.spawnParticle(
+        "minecraft:critical_hit_emitter",
+        soundLoc,
+      );
+    } catch (e) {}
+  }
+
+  if (wbLevel > 0) {
+    handleWindBurst(attacker, victim, soundLoc, wbLevel);
+  } else {
+    handleStandardSlam(attacker, victim, soundLoc);
+  }
+
+  const enchantable = item.getComponent("minecraft:enchantable");
+  let dmg =
+    fallDistance <= 3
+      ? fallDistance * 8
+      : fallDistance <= 8
+        ? 24 + (fallDistance - 3) * 4
+        : 44 + (fallDistance - 8) * 2;
+  const density = enchantable?.getEnchantment("density")?.level ?? 0;
+  const xpBonus = attacker.level * 2;
+  const totalDmg = Math.floor(dmg + xpBonus + density * fallDistance);
+
+  try {
+    victim.applyDamage(totalDmg, {
+      cause: "maceSmash",
+      damagingEntity: attacker,
+    });
+    attacker.addLevels(-Math.floor(attacker.level * 0.25));
+  } catch (e) {}
+
+  playerFallData.delete(attacker.id);
+}
+
+function handleStandardSlam(attacker, victim, vLoc) {
+  const nearby = attacker.dimension.getEntities({
+    location: vLoc,
+    maxDistance: MaceSmashRadius,
+  });
+
+  for (const ent of nearby) {
+    if (ent.id === attacker.id || ent.id === victim.id) continue;
+
+    if (ent.isValid && Manager.isValidTarget(ent)) {
+      const kbResist = Manager.getKnockbackMultiplier(ent);
+
+      const dx = ent.location.x - vLoc.x;
+      const dz = ent.location.z - vLoc.z;
+      const dist = Math.sqrt(dx * dx + dz * dz) || 1;
+
+      ent.applyImpulse({
+        x: (dx / dist) * SmashHorizontalImpulse * kbResist,
+        y: SmashVerticalImpulse * kbResist,
+        z: (dz / dist) * SmashHorizontalImpulse * kbResist,
+      });
+    }
+  }
+}
+
+function handleWindBurst(attacker, victim, vLoc, level) {
+  const vImpulse = WindBurstLevelImpulse[level] || 0.5;
+
+  attacker.clearVelocity();
+  attacker.applyImpulse({ x: 0, y: vImpulse, z: 0 });
+  attacker.dimension.spawnParticle(WindBurstParticle, attacker.location);
+  attacker.dimension.playSound(WindBurstSound, vLoc);
+
+  const nearby = attacker.dimension.getEntities({
+    location: vLoc,
+    maxDistance: MaceSmashRadius,
+  });
+
+  for (const ent of nearby) {
+    if (!ent.isValid) continue;
+    if (ent.id === attacker.id || ent.id === victim.id) continue;
+
+    if (Manager.isValidTarget(ent)) {
+      const kbResist = Manager.getKnockbackMultiplier(ent);
+      const dx = ent.location.x - vLoc.x;
+      const dz = ent.location.z - vLoc.z;
+      const dist = Math.sqrt(dx * dx + dz * dz) || 1;
+
+      ent.applyImpulse({
+        x: (dx / dist) * (SmashHorizontalImpulse * level) * kbResist,
+        y: SmashVerticalImpulse * kbResist,
+        z: (dz / dist) * (SmashHorizontalImpulse * level) * kbResist,
+      });
+    }
+  }
+}
+
 world.afterEvents.playerSwingStart.subscribe((event) => {
   const player = event.player;
   const inventory = player.getComponent("minecraft:inventory");
@@ -63,7 +201,8 @@ world.afterEvents.playerSwingStart.subscribe((event) => {
 
   // Checks for a slam
   const startY = playerFallData.get(player.id);
-  const fallDistance = startY ? startY - player.location.y : 0;
+  const fallDistance =
+    startY === undefined ? 0 : startY - player.location.y;
 
   const entities = player.getEntitiesFromViewDirection({
     maxDistance: MaceSmashHitRange,
@@ -147,148 +286,6 @@ system.beforeEvents.startup.subscribe((event) => {
       cooldown?.startCooldown(player);
     },
   });
-
-  // Executes the slam
-  function executeMaceSlam(attacker, victim, fallDistance, item, wbLevel = 0) {
-    if (!attacker.isValid || !victim.isValid) return;
-
-    // Reset fall damage
-    attacker.getComponent("minecraft:fall_damage")?.setCurrentValue(0);
-
-    if (wbLevel === 0) {
-      attacker.clearVelocity();
-      attacker.teleport({
-        x: attacker.location.x,
-        y: attacker.location.y + 0.5,
-        z: attacker.location.z,
-      });
-    }
-
-    const soundLoc = victim.location;
-    attacker.dimension.playSound(
-      fallDistance > HeavySoundFallDistance
-        ? SmashHeavyGroundSound
-        : SmashGroundSound,
-      soundLoc,
-    );
-
-    const blockBelow1 = victim.dimension.getBlock({
-      x: victim.location.x,
-      y: victim.location.y - 1,
-      z: victim.location.z,
-    });
-    const blockBelow2 = victim.dimension.getBlock({
-      x: victim.location.x,
-      y: victim.location.y - 2,
-      z: victim.location.z,
-    });
-
-    const isNearGround =
-      (blockBelow1 && !blockBelow1.isAir && !blockBelow1.isLiquid) ||
-      (blockBelow2 && !blockBelow2.isAir && !blockBelow2.isLiquid);
-
-    if (!attacker.isOnGround && !victim.isOnGround && !isNearGround) {
-      // If the slam happened high in the air (no ground within 2 blocks)
-      attacker.dimension.playSound(SmashAirSound, soundLoc);
-      attacker.dimension.spawnParticle(
-        "minecraft:critical_hit_emitter",
-        soundLoc,
-      );
-    } else {
-      try {
-        attacker.dimension.spawnEntity("custom:mace_slam", soundLoc);
-        attacker.dimension.spawnParticle(
-          "minecraft:critical_hit_emitter",
-          soundLoc,
-        );
-      } catch (e) {}
-    }
-
-    if (wbLevel > 0) {
-      handleWindBurst(attacker, victim, soundLoc, wbLevel);
-    } else {
-      handleStandardSlam(attacker, victim, soundLoc);
-    }
-
-    // 4. Damage calculation
-    const enchantable = item.getComponent("minecraft:enchantable");
-    let dmg =
-      fallDistance <= 3
-        ? fallDistance * 8
-        : fallDistance <= 8
-          ? 24 + (fallDistance - 3) * 4
-          : 44 + (fallDistance - 8) * 2;
-    const density = enchantable?.getEnchantment("density")?.level ?? 0;
-    const xpBonus = attacker.level * 2;
-    const totalDmg = Math.floor(dmg + xpBonus + density * 1.0 * fallDistance);
-
-    try {
-      victim.applyDamage(totalDmg, {
-        cause: "maceSmash",
-        damagingEntity: attacker,
-      });
-      attacker.addLevels(-Math.floor(attacker.level * 0.25));
-    } catch (e) {}
-
-    playerFallData.delete(attacker.id);
-  }
-
-  function handleStandardSlam(attacker, victim, vLoc) {
-    const nearby = attacker.dimension.getEntities({
-      location: vLoc,
-      maxDistance: MaceSmashRadius,
-    });
-
-    for (const ent of nearby) {
-      if (ent.id === attacker.id || ent.id === victim.id) continue;
-
-      if (ent.isValid && Manager.isValidTarget(ent)) {
-        const kbResist = Manager.getKnockbackMultiplier(ent);
-
-        const dx = ent.location.x - vLoc.x;
-        const dz = ent.location.z - vLoc.z;
-        const dist = Math.sqrt(dx * dx + dz * dz) || 1;
-
-        ent.applyImpulse({
-          x: (dx / dist) * SmashHorizontalImpulse * kbResist,
-          y: SmashVerticalImpulse * kbResist,
-          z: (dz / dist) * SmashHorizontalImpulse * kbResist,
-        });
-      }
-    }
-  }
-
-  function handleWindBurst(attacker, victim, vLoc, level) {
-    const vImpulse = WindBurstLevelImpulse[level] || 0.5;
-
-    attacker.clearVelocity();
-    attacker.applyImpulse({ x: 0, y: vImpulse, z: 0 });
-    attacker.dimension.spawnParticle(WindBurstParticle, attacker.location);
-    attacker.dimension.playSound(WindBurstSound, vLoc);
-
-    const nearby = attacker.dimension.getEntities({
-      location: vLoc,
-      maxDistance: MaceSmashRadius,
-    });
-
-    for (const ent of nearby) {
-      if (!ent.isValid) continue;
-      if (ent.id === attacker.id || ent.id === victim.id) continue;
-
-      if (Manager.isValidTarget(ent)) {
-        const kbResist = Manager.getKnockbackMultiplier(ent);
-        const dx = ent.location.x - vLoc.x;
-        const dz = ent.location.z - vLoc.z;
-        const dist = Math.sqrt(dx * dx + dz * dz) || 1;
-
-        ent.applyImpulse({
-          x: (dx / dist) * (SmashHorizontalImpulse * level) * kbResist,
-          y: SmashVerticalImpulse * kbResist,
-          z: (dz / dist) * (SmashHorizontalImpulse * level) * kbResist,
-        });
-      }
-    }
-  }
 
   // Fall Detection
   // I wouldn't touch this code since these cancel the slam

@@ -40,7 +40,7 @@
   "dependencies": [
     {
       "module_name": "@minecraft/server",
-      "version": "2.10.0"
+      "version": "2.11.0"
     },
     {
       "uuid": "8b526611-4770-4182-a0dd-2df2a8e811d3",
@@ -52,14 +52,9 @@
     }
   ],
   "metadata": {
-    "authors": [  // CREDIT: Custom bow template by AlienEdds (https://github.com/Alien-Edds/Custom-Bows)
+    "authors": [  // CREDIT: Custom bow template by AlienEdds (https://github.com/Alien-Edds/Custom-Bows) and The Custom Mace Template by BigGamers4u (https://discord.com/channels/523663022053392405/1470449190168690863)
       "Cavell1234",
       "SuperNobod87786"
-    ],
-    "generated_with": {
-      "blockception-minecraft-bedrock": [
-        "9.1.19"
-      ]
-    }
+    ]
   }
 }

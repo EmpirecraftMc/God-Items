@@ -1,0 +1,22 @@
+{
+  "$schema": "https://githubusercontent.com",
+  "author": "EmpirecraftMc",
+  "name": "God-Items",
+  "packs": {
+    "behaviorPack": "./ecGoditems-bp",
+    "resourcePack": "./ecGoditems-rp"
+  },
+  "regolith": {
+    "dataPath": "./data",
+    "filterDefinitions": {},
+    "profiles": {
+      "default": {
+        "export": {
+          "readOnly": false,
+          "target": "development"
+        },
+        "filters": []
+      }
+    }
+  }
+}

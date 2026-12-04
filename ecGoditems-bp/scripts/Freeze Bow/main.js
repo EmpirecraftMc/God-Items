@@ -135,9 +135,9 @@ world.afterEvents.itemStartUse.subscribe((data) => {
 });
 world.afterEvents.entityHurt.subscribe((data) => {
     const projectile = data.damageSource.damagingProjectile;
-    if (!projectile || !projectile.isValid()) return;
+    if (!projectile || !projectile.isValid) return;
     if (projectile?.typeId != "ec:arrow") return;
-    if (!data.hurtEntity || !data.hurtEntity.isValid()) return;
+    if (!data.hurtEntity || !data.hurtEntity.isValid) return;
     const damage = projectile.getDynamicProperty("damage");
     if (damage === undefined) return;
     const comp = data.hurtEntity.getComponent(
@@ -178,7 +178,7 @@ function* updateInventory(player) {
 }
 system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
-        if (!player || !player.isValid()) continue;
+        if (!player || !player.isValid) continue;
         system.runJob(updateInventory(player));
     }
 }, 5);
