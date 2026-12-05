@@ -1,5 +1,6 @@
 import "./Siphon Mace/detection.js";
 import "./Freeze Bow/main.js";
+import "./Ender Axe/main.js";
 import { world, ItemStack } from "@minecraft/server";
 
 world.afterEvents.entityDie.subscribe((event) => {

@@ -1,5 +1,5 @@
 {
-    "format_version": "1.21.80",
+    "format_version": "1.21.130",
     "minecraft:item": {
         "description": {
             "identifier": "ec:freeze_bow",
@@ -10,6 +10,7 @@
         },
         "components": {
             "minecraft:icon": "ec:freeze_bow",
+            "minecraft:rarity": "epic",
             "minecraft:use_modifiers": {
                 "movement_modifier": 0.34,
                 "use_duration": 6000
@@ -24,15 +25,9 @@
                 "max_durability": 384
             },
             "minecraft:tags": {
-                /* 
-                    This tag is what tells the script that this item is a bow. This also sets the damage of the bow.
-                */
                 "tags": [
                     "custom_bow:bow_damage:8"
                 ]
-            },
-            "minecraft:display_name": {
-                "value": "Freeze Bow"
             }
         }
     }

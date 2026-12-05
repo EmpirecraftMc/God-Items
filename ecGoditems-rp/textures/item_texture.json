@@ -1,12 +1,15 @@
 {
-  "resource_pack_name": "EmpireCraft God Items",
-  "texture_name": "atlas.items",
-  "texture_data": {
-    "ec:siphon_mace": {
-      "textures": "textures/items/siphon_mace"
-    },
-    "ec:freeze_bow": {
-      "textures": "textures/items/freeze_bow/freeze_bow"
-    }
-  }
+	"texture_data": {
+		"ender_axe": {
+			"textures": "textures/items/ender_axe.png"
+		},
+		"ec:soul_mace": {
+			"textures": "textures/items/siphon_mace"
+		},
+		"ec:freeze_bow": {
+			"textures": "textures/items/freeze_bow/freeze_bow"
+		}
+	},
+	"resource_pack_name": "EmpireCraft God Items",
+	"texture_name": "atlas.items"
 }

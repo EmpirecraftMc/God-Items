@@ -1,60 +1,40 @@
 {
-  "format_version": 2,
-  "header": {
-    "name": "EmpireCraft God Items BP",
-    "description": "Behavior Pack for EmpireCrafts God Items",
-    "uuid": "a935c7fb-35bc-4db4-864d-14491e5ddcd0",
-    "version": [
-      1,
-      0,
-      0
-    ],
-    "min_engine_version": [
-      1,
-      21,
-      130
-    ]
-  },
-  "modules": [
-    {
-      "type": "data",
-      "uuid": "6f867585-0df7-4730-bd76-afd3eb1a5419",
-      "version": [
-        1,
-        0,
-        0
-      ]
-    },
-    {
-      "type": "script",
-      "uuid": "c6361c07-5b19-4323-a3f9-637e008e27e4",
-      "language": "javascript",
-      "entry": "scripts/main.js",
-      "version": [
-        1,
-        0,
-        0
-      ]
-    }
-  ],
-  "dependencies": [
-    {
-      "module_name": "@minecraft/server",
-      "version": "2.11.0"
-    },
-    {
-      "uuid": "8b526611-4770-4182-a0dd-2df2a8e811d3",
-      "version": [
-        1,
-        0,
-        0
-      ]
-    }
-  ],
-  "metadata": {
-    "authors": [  // CREDIT: Custom bow template by AlienEdds (https://github.com/Alien-Edds/Custom-Bows) and The Custom Mace Template by BigGamers4u (https://discord.com/channels/523663022053392405/1470449190168690863)
-      "Cavell1234",
-      "SuperNobod87786"
-    ]
-  }
+	"format_version": 2,
+	"header": {
+		"name": "EmpireCraft God Items BP",
+		"description": "Behavior Pack for EmpireCrafts God Items",
+		"uuid": "a935c7fb-35bc-4db4-864d-14491e5ddcd0",
+		"version": [1, 0, 0],
+		"min_engine_version": [1, 21, 130]
+	},
+	"modules": [
+		{
+			"type": "data",
+			"uuid": "6f867585-0df7-4730-bd76-afd3eb1a5419",
+			"version": [1, 0, 0]
+		},
+		{
+			"type": "script",
+			"uuid": "c6361c07-5b19-4323-a3f9-637e008e27e4",
+			"language": "javascript",
+			"entry": "scripts/main.js",
+			"version": [1, 0, 0]
+		}
+	],
+	"dependencies": [
+		{
+			"module_name": "@minecraft/server",
+			"version": "2.11.0"
+		},
+		{
+			"uuid": "8b526611-4770-4182-a0dd-2df2a8e811d3",
+			"version": [1, 0, 0]
+		}
+	],
+	"metadata": {
+		"authors": ["Cavell1234", "SuperNobod87786"],
+		"generated_with": {
+			"blockbench_item_wizard": ["1.2.4"]
+		}
+	}
 }

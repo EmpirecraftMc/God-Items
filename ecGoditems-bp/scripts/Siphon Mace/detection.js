@@ -7,7 +7,7 @@ import {
 import * as Manager from "./manager.js";
 
 // Your custom mace identifier
-const CustomMaceItem = "ec:siphon_mace";
+const CustomMaceItem = "ec:soul_mace";
 
 // Handle fall distance
 const FallDistance = 1.5;
