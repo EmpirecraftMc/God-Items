@@ -59,9 +59,9 @@ Contributions and suggestions are welcome. Open an issue to report a problem or 
 ## Authors
 
 - [EmpirecraftMc](https://github.com/EmpirecraftMc)
-- Cavell1234
-- SuperNobod87786
+- [Cavell1234](https://github.com/Cavell1234)
+- [SuperNobod87786](https://github.com/SuperNobod87786)
 
 ## Credit
 
-- Alien-Edds for the Custom-Bow template, of which a modified version is used
+- [Alien-Edds](https://github.com/Alien-Edds) for the [Custom-Bow template](https://github.com/Alien-Edds/Custom-Bows), of which [a modified version](https://github.com/SuperNobod87786/Custom-Bows) is used
