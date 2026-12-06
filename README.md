@@ -24,8 +24,8 @@ A Minecraft Bedrock add-on that adds custom god-tier items to EmpireCraft.
 - [ ] web shooter
 - [ ] half-time item
 - [ ] curse of the black pearl
-
 - [ ] Document item crafting or acquisition methods on the website using a gh-pages branch
+- [ ] Add language translations to addon
 
 ## Build the Project
 
