@@ -1,22 +1,57 @@
 {
-  "$schema": "https://githubusercontent.com",
-  "author": "EmpirecraftMc",
-  "name": "God-Items",
-  "packs": {
-    "behaviorPack": "./ecGoditems-bp",
-    "resourcePack": "./ecGoditems-rp"
-  },
-  "regolith": {
-    "dataPath": "./data",
-    "filterDefinitions": {},
-    "profiles": {
-      "default": {
-        "export": {
-          "readOnly": false,
-          "target": "development"
-        },
-        "filters": []
-      }
-    }
-  }
+	"$schema": "https://raw.githubusercontent.com/Bedrock-OSS/regolith-schemas/main/config/unified.json",
+	"author": "EmpirecraftMc",
+	"name": "God-Items",
+	"packs": {
+		"behaviorPack": "./packs/BP",
+		"resourcePack": "./packs/RP"
+	},
+	"regolith": {
+		"dataPath": "./packs/data",
+		"filterDefinitions": {},
+		"formatVersion": "1.9.0",
+		"profiles": {
+			"default": {
+				"export": {
+					"build": "standard",
+					"readOnly": false,
+					"target": "development"
+				},
+				"filters": []
+			},
+			"build": {
+				"export": {
+					"target": "local",
+					"readOnly": false,
+					"bpName": "\"ecGoditems-bp\"",
+					"rpName": "\"ecGoditems-rp\""
+				},
+				"filters": [],
+				"preShell": {
+					"darwin": [
+						"rm -rf ./build/*"
+					],
+					"linux": [
+						"rm -rf ./build/*"
+					],
+					"windows": [
+						"if (Test-Path './build/*') { Remove-Item './build/*' -Recurse -Force }"
+					]
+				},
+				"postShell": {
+					"darwin": [
+						"cd ./build && zip -r God-Items.mcaddon . && find . -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +"
+					],
+					"linux": [
+						"cd ./build && zip -r God-Items.mcaddon . && find . -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +"
+					],
+					"windows": [
+						"Compress-Archive -Path './build/*' -DestinationPath './build/God-Items.zip' -Force",
+						"Rename-Item -Path './build/God-Items.zip' -NewName 'God-Items.mcaddon'",
+						"Get-ChildItem './build' -Directory | Remove-Item -Recurse -Force"
+					]
+				}
+			}
+		}
+	}
 }

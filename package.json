@@ -1,0 +1,9 @@
+{
+  "name": "god-items",
+  "version": "1.0.0",
+  "description": "A Minecraft Bedrock add-on that adds custom god-tier items to EmpireCraft.",
+  "type": "module",
+  "dependencies": {
+    "@minecraft/server": "^2.11.0"
+  }
+}

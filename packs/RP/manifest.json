@@ -4,27 +4,50 @@
 		"name": "EmpireCraft God Items RP",
 		"description": "Resource Pack for EmpireCrafts God Items",
 		"uuid": "8b526611-4770-4182-a0dd-2df2a8e811d3",
-		"version": [1, 0, 0],
-		"min_engine_version": [1, 21, 130]
+		"version": [
+			1,
+			0,
+			0
+		],
+		"min_engine_version": [
+			1,
+			26,
+			60
+		]
 	},
 	"modules": [
 		{
 			"type": "resources",
 			"uuid": "bf41b003-4dbd-44f7-acf9-32a1ce5dfc01",
-			"version": [1, 0, 0]
+			"version": [
+				1,
+				0,
+				0
+			]
 		}
 	],
 	"metadata": {
-		"authors": ["Cavell1234", "SuperNobod87786"],
+		"authors": [
+			"Cavell1234",
+			"SuperNobod87786"
+		],
 		"generated_with": {
-			"blockception-minecraft-bedrock": ["9.1.19"],
-			"blockbench_item_wizard": ["1.2.4"]
+			"blockception-minecraft-bedrock": [
+				"9.1.19"
+			],
+			"blockbench_item_wizard": [
+				"1.2.4"
+			]
 		}
 	},
 	"dependencies": [
 		{
 			"uuid": "a935c7fb-35bc-4db4-864d-14491e5ddcd0",
-			"version": [1, 0, 0]
+			"version": [
+				1,
+				0,
+				0
+			]
 		}
 	]
 }
