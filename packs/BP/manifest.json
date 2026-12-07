@@ -60,6 +60,8 @@
 			"blockbench_item_wizard": [
 				"1.2.4"
 			]
-		}
+		},
+		"product_type": "addon",
+		"url": "https://github.com/EmpirecraftMc/God-Items"
 	}
 }
